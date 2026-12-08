@@ -4,7 +4,7 @@ import { getAll, getById, getByAuthor, create, update, remove } from "../control
 const router = express.Router();
 
 router.get("/", getAll);
-router.get("/author/:authorId", getByAuthor); // antes de "/:id"
+router.get("/author/:authorId", getByAuthor);
 router.get("/:id", getById);
 router.post("/", create);
 router.put("/:id", update);

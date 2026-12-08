@@ -1,9 +1,12 @@
 import express from "express";
-import { getAll} from "../controllers/authors.controllers.js";
+import { getAll, getById, create, update, remove } from "../controllers/authors.controllers.js";
 
-const router = express.Router(); 
+const router = express.Router();
+
 router.get("/", getAll);
-
-
+router.get("/:id", getById);
+router.post("/", create);
+router.put("/:id", update);
+router.delete("/:id", remove);
 
 export default router;
