@@ -1,5 +1,5 @@
 {
-  "name": "proyecto-integrador-m2",
+  "name": "proyecto-m2-ivonne-vargas",
   "version": "1.0.0",
   "description": "",
   "main": "src/app.js",
@@ -8,9 +8,9 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node src/server.js",
-    "dev": "node --watch src/server.js"
+    "dev": "node --watch src/server.js",
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +19,12 @@
   "dependencies": {
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "swagger-ui-express": "^5.0.1",
+    "yamljs": "^0.3.0"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "supertest": "^7.3.2"
   }
 }
