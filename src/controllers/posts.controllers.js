@@ -8,69 +8,94 @@ import {
 } from "../services/posts.service.js";
 import { getAuthorById } from "../services/authors.service.js";
 
-const getAll = async (req, res) => {
+const isEmpty = (value) => typeof value !== "string" || value.trim() === "";
+
+
+const validatePost = ({ title, content, author_id, published = false }) => {
+  if (isEmpty(title) || isEmpty(content)) return "title and content are required";
+  if (!Number.isInteger(author_id)) return "author_id must be an integer";
+  if (published !== undefined && typeof published !== "boolean") {
+    return "published must be true or false";
+  }
+  return null;
+};
+
+const getAll = async (req, res, next) => {
   try {
-    const posts = await getAllPosts();
-    res.json(posts);
+    res.json(await getAllPosts());
   } catch (error) {
-    console.error("Error fetching posts:", error);
-    res.status(500).json({ error: "Internal Server Error" });
+    next(error);
   }
 };
 
-const getById = async (req, res) => {
+const getById = async (req, res, next) => {
   try {
-    const post = await getPostById(Number(req.params.id));
+    const id = Number(req.params.id);
+    if (Number.isNaN(id)) return res.status(400).json({ error: "id must be a number" });
+
+    const post = await getPostById(id);
     if (!post) return res.status(404).json({ error: "Post not found" });
     res.json(post);
   } catch (error) {
-    console.error("Error fetching post:", error);
-    res.status(500).json({ error: "Internal Server Error" });
+    next(error);
   }
 };
 
-const getByAuthor = async (req, res) => {
+const getByAuthor = async (req, res, next) => {
   try {
     const authorId = Number(req.params.authorId);
+    if (Number.isNaN(authorId)) return res.status(400).json({ error: "authorId must be a number" });
+
     const author = await getAuthorById(authorId);
     if (!author) return res.status(404).json({ error: "Author not found" });
+
     const posts = await getPostsByAuthorId(authorId);
     res.json({ author, posts });
   } catch (error) {
-    console.error("Error fetching posts by author:", error);
-    res.status(500).json({ error: "Internal Server Error" });
+    next(error);
   }
 };
 
-const create = async (req, res) => {
+const create = async (req, res, next) => {
   try {
-    const post = await createPost(req.body);
-    res.status(201).json(post);
+    const body = req.body ?? {};
+    const message = validatePost(body);
+    if (message) return res.status(400).json({ error: message });
+
+    const post = await createPost({ ...body, title: body.title.trim(), content: body.content.trim() });
+    res.status(201).json(post); // author_id inexistente llega como 23503
   } catch (error) {
-    console.error("Error creating post:", error);
-    res.status(500).json({ error: "Internal Server Error" });
+    next(error);
   }
 };
 
-const update = async (req, res) => {
+const update = async (req, res, next) => {
   try {
-    const post = await updatePost(Number(req.params.id), req.body);
+    const id = Number(req.params.id);
+    if (Number.isNaN(id)) return res.status(400).json({ error: "id must be a number" });
+
+    const body = req.body ?? {};
+    const message = validatePost(body);
+    if (message) return res.status(400).json({ error: message });
+
+    const post = await updatePost(id, { ...body, title: body.title.trim(), content: body.content.trim() });
     if (!post) return res.status(404).json({ error: "Post not found" });
     res.json(post);
   } catch (error) {
-    console.error("Error updating post:", error);
-    res.status(500).json({ error: "Internal Server Error" });
+    next(error);
   }
 };
 
-const remove = async (req, res) => {
+const remove = async (req, res, next) => {
   try {
-    const deleted = await deletePost(Number(req.params.id));
+    const id = Number(req.params.id);
+    if (Number.isNaN(id)) return res.status(400).json({ error: "id must be a number" });
+
+    const deleted = await deletePost(id);
     if (!deleted) return res.status(404).json({ error: "Post not found" });
     res.status(204).send();
   } catch (error) {
-    console.error("Error deleting post:", error);
-    res.status(500).json({ error: "Internal Server Error" });
+    next(error);
   }
 };
 

@@ -23,7 +23,7 @@ export const createPost = async ({ title, content, author_id, published = false 
   return rows[0];
 };
 
-export const updatePost = async (id, { title, content, author_id, published }) => {
+export const updatePost = async (id, { title, content, author_id, published = false }) => {
   const { rows } = await pool.query(
     "UPDATE posts SET title = $1, content = $2, author_id = $3, published = $4 WHERE id = $5 RETURNING *",
     [title, content, author_id, published, id]
