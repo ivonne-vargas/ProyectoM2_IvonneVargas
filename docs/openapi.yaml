@@ -10,7 +10,7 @@ info:
 servers:
   - url: http://localhost:3000
     description: Desarrollo local
-  - url: https://railway.app
+  - url: https://proyectom2ivonnevargas-production.up.railway.app
     description: Producción 
 
 tags:
